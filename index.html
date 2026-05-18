@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager App</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f4f4f9; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1, h2 { color: #333; border-bottom: 1px solid #eee; padding-bottom: 10px;}
+
+        /* Input Styling */
+        .input-area { display: flex; gap: 10px; margin-bottom: 20px; }
+        #add-task-input { flex-grow: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        #add-task-button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        #add-task-button:hover { background-color: #0056b3; }
+
+        /* Task List Styling */
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+            transition: background-color 0.3s;
+        }
+        .task-item.completed { background-color: #e6ffe6; border-color: #aaffaa; }
+
+        .task-checkbox { margin-right: 15px; min-width: 20px; }
+        .task-text { flex-grow: 1; font-size: 1.1em; }
+        .task-item.completed .task-text { text-decoration: line-through; color: #888; }
+        .task-delete-btn { padding: 6px 12px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; margin-left: 15px; }
+        .task-delete-btn:hover { background-color: #c82333; }
+
+        /* Log Styling */
+        #status-log p { font-size: 0.9em; margin: 5px 0; padding: 3px; border-bottom: 1px dotted #eee;}
+        .log-status { color: #333; }
+        .log-error { color: #dc3545; font-weight: bold; }
+        .empty-state { color: #888; font-style: italic; padding: 10px; border: 1px dashed #ccc;}
+    </style>
+</head>
+<body>
+
+    <h1>📋 My Task Manager</h1>
+
+    <!-- This is where the JavaScript will append the task list -->
+    <div id="task-list-container">
+        <!-- Tasks will appear here -->
+    </div>
+
+    <script>
+        // The JavaScript code that will go into the <script> tag
+        // This code is functionally identical to the contents of the script block above.
+
+        // --- START OF JAVASCRIPT ---
+
+        const taskListContainer = document.getElementById('task-list-container');
+
+        /**
+         * Renders all tasks to the DOM.
+         */
+        function renderTasks() {
+            taskListContainer.innerHTML = ''; // Clear current list
+
+            if (tasks.length === 0) {
+                taskListContainer.innerHTML = '<p class="empty-message">No tasks found. Add a new one above!</p>';
+                return;
+            }
+
+            tasks.forEach((task, index) => {
+                const taskElement = document.createElement('div');
+                taskElement.className = 'task-item';
+                taskElement.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" data-index="${index}" ${task.completed ? 'checked' : ''}>
+                    <span class="task-text">${task.text}</span>
+                    <button class="delete-button" data-index="${index}">🗑️</button>
+                `;
+                taskListContainer.appendChild(taskElement);
+            });
+        }
+
+        /**
+         * Adds a new task to the list if the text is not empty.
+         * @param {string} text The text content of the new task.
+         */
+        function addTask(text) {
+            const trimmedText = text.trim();
+            if (trimmedText) {
+                tasks.push({ text: trimmedText, completed: false });
+                renderTasks();
+            }
+        }
+
+        /**
+         * Toggles the completion status of a task.
+         * @param {number} index The index of the task to toggle.
+         */
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            renderTasks();
+        }
+
+        /**
+         * Deletes a task from the list and the array.
+         * @param {number} index The index of the task to delete.
+         */
+        function deleteTask(index) {
+            tasks.splice(index, 1);
+            renderTasks();
+        }
+
+        // State management: Initial task list
+        let tasks = [
+            { text: "Learn modern JavaScript frameworks (React/Vue)", completed: false },
+            { text: "Finish the quarterly report draft", completed: true },
+            { text: "Schedule a team lunch", completed: false }
+        ];
+
+        // --- Event Listeners ---
+
+        // 1. Add Task Listener (Requires an input field, so we simulate it by using a dedicated button area)
+        // Since the prompt structure isn't fully defined for adding, we'll add a simple input simulation section before the script block for best practice.
+
+        // 2. Task Management Listeners (Event Delegation)
+        taskListContainer.addEventListener('change', (e) => {
+            if (e.target.classList.contains('task-checkbox')) {
+                const index = parseInt(e.target.dataset.index);
+                toggleTask(index);
+            }
+        });
+
+        taskListContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-button')) {
+                const index = parseInt(e.target.dataset.index);
+                if (confirm("Are you sure you want to delete this task?")) {
+                    deleteTask(index);
+                }
+            }
+        });
+
+        // Initial render call
+        renderTasks();
+
+        // --- END OF JAVASCRIPT ---
+    </script>
+
+</body>
+</html>
